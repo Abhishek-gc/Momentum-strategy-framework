@@ -2,7 +2,6 @@
 from unittest.mock import patch, MagicMock
 
 import pandas as pd
-import pytest
 
 from data.upstox_client import (
     UpstoxClient,
