@@ -169,6 +169,7 @@ def run_backtest(
 def compute_metrics(
     monthly_returns: pd.Series,
     risk_free_annual: float = 0.06,
+    benchmark_returns: Optional[pd.Series] = None,
 ) -> Dict[str, float]:
     """Standard portfolio performance metrics."""
     if monthly_returns.empty:
@@ -191,7 +192,11 @@ def compute_metrics(
     drawdowns = (cumulative - running_max) / running_max
     max_dd = float(drawdowns.min()) if not drawdowns.empty else 0.0
 
-    win_rate = float((monthly_returns > 0).sum() / n_months)
+    if benchmark_returns is not None and not benchmark_returns.empty:
+        aligned_bench = benchmark_returns.reindex(monthly_returns.index).fillna(0)
+        win_rate = float((monthly_returns > aligned_bench).sum() / n_months)
+    else:
+        win_rate = float((monthly_returns > 0).sum() / n_months)
 
     return {
         "cagr": float(cagr),

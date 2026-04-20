@@ -50,3 +50,10 @@ def compute_benchmark_returns(df: pd.DataFrame) -> pd.Series:
     """Monthly returns series (index: date, values: pct change)."""
     series = df.set_index("date")["close"].sort_index()
     return series.pct_change().fillna(0.0)
+
+
+def resample_benchmark_monthly(df: pd.DataFrame) -> pd.Series:
+    """Resample daily benchmark prices to monthly (last price of month) and return pct change."""
+    series = df.set_index("date")["close"].sort_index()
+    monthly = series.resample("ME").last().dropna()
+    return monthly.pct_change().fillna(0.0)
